@@ -1,0 +1,73 @@
+[gd_scene load_steps=6 format=3 uid="uid://b2jl0v8kqsxu4"]
+
+[ext_resource type="Script" path="res://scripts/camera_orbit.gd" id="1_orbit"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_立方体"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_立方体"]
+albedo_color = Color(0.2, 0.6, 1.0, 1.0)
+roughness = 0.3
+metallic = 0.1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_碰撞"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="Environment" id="Environment_环境"]
+background_mode = 1
+background_color = Color(0.141176, 0.141176, 0.141176, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.5, 0.5, 1)
+
+[node name="Main" type="Node3D"]
+
+; ============================================
+; 相机环绕系统根节点
+; 包含相机控制器和目标立方体
+; ============================================
+
+[node name="CameraOrbit" type="Node3D" parent="."]
+script = ExtResource("1_orbit")
+目标点 = Vector3(0, 0, 0)
+环绕半径 = 15.0
+旋转速度 = 45.0
+自动旋转 = true
+自动旋转速度 = 15.0
+
+; 相机节点 - 正交投影，45度俯视
+[node name="Camera3D" type="Camera3D" parent="CameraOrbit"]
+projection = 0
+size = 20.0
+near = 0.1
+far = 1000.0
+
+; ============================================
+; 目标立方体 - 相机围绕此物体旋转
+; ============================================
+
+[node name="TargetCube" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_立方体")
+surface_material_override/0 = SubResource("StandardMaterial3D_立方体")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="TargetCube"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TargetCube/StaticBody3D"]
+shape = SubResource("BoxShape3D_碰撞")
+
+; ============================================
+; 灯光系统
+; ============================================
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 10, 10, 10)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_环境")
+
+; ============================================
+; 地面网格（用于参考）
+; ============================================
+
+[node name="Grid" type="MeshInstance3D" parent="."]
